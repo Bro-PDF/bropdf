@@ -34,8 +34,7 @@
     "price": "0",
     "priceCurrency": "INR"
   }
-}</script> <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-   <script async src="https://docs.opencv.org/4.8.0/opencv.js" onload="onOpenCvReady();"></script>
+}</script>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -129,159 +128,29 @@ button:disabled { opacity:.6; cursor:not-allowed; }
     </div>
   </section>
 
-<!-- Mode Toggle -->
-<div class="max-w-xl mx-auto mb-6 p-4 rounded-2xl bg-white shadow-md flex items-center justify-between border border-chocolate-100">
-    <div>
-        <h3 class="font-bold text-chocolate-900">Magic Scan Mode</h3>
-        <p class="text-xs text-gray-500">Enable AI auto-cropping and document enhancement</p>
+  <!-- Image to PDF -->
+  <section id="tab-img-to-pdf" class="tab-content hidden bg-white p-6 sm:p-8 rounded-3xl shadow-xl border border-chocolate-100">
+    <div class="mb-6 text-center">
+      <h2 class="text-2xl font-bold">Image to PDF Converter</h2>
+      <p class="text-sm text-gray-500 mt-1">Combine multiple images into a single PDF document</p>
     </div>
-    <label class="relative inline-flex items-center cursor-pointer">
-        <input type="checkbox" id="magicScanToggle" class="sr-only peer">
-        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-600"></div>
-    </label>
-</div>
+    <div class="space-y-6">
+      <div>
+        <label class="block text-sm font-semibold text-chocolate-800 mb-2">Select Images:</label>
+        <input type="file" id="imgToPdfInput" accept="image/*" multiple class="w-full text-sm text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border file:border-chocolate-200 file:text-sm file:font-semibold file:bg-caramel-50 file:text-caramel-600 hover:file:bg-caramel-100 cursor-pointer">
+        <ol id="list-img-to-pdf" class="mt-3 text-xs text-chocolate-800 list-decimal list-inside space-y-0.5"></ol>
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-chocolate-800 mb-2">Rename file (optional):</label>
+        <input type="text" id="rename-img-to-pdf" maxlength="80" placeholder="Leave empty for the default name" class="w-full border border-chocolate-200 rounded-xl px-4 py-2.5 text-sm">
+      </div>
+      <p id="status-img-to-pdf" class="text-sm text-center font-medium text-chocolate-800 min-h-[1.25rem]"></p>
+      <button onclick="processImgToPdf()" id="btn-img-to-pdf-process" class="w-full py-4 bg-gradient-to-r from-caramel-600 to-caramel-500 hover:from-caramel-500 hover:to-caramel-600 text-white font-bold rounded-2xl shadow-lg transition-all transform active:scale-95 flex items-center justify-center gap-2 cursor-pointer border-b-4 border-caramel-700">
+        <span>Convert to PDF &amp; Download</span>
+      </button>
+    </div>
+  </section>
 
-<!-- STANDARD MODE (Default) -->
-<div id="standard-mode" class="max-w-xl mx-auto">
-    <section class="p-6 rounded-3xl shadow-xl border border-chocolate-100 bg-white">
-        <div class="mb-6 text-center">
-            <h2 class="text-2xl font-bold text-chocolate-900">Standard Image to PDF</h2>
-            <p class="text-sm text-gray-500 mt-1">Combine multiple images into a single PDF</p>
-        </div>
-
-        <div class="space-y-6">
-            <div>
-                <label class="block text-sm font-semibold text-chocolate-800 mb-2">Select Images:</label>
-                <input id="std-file-input" type="file" multiple accept="image/*" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-amber-50 file:text-amber-800 hover:file:bg-amber-100 cursor-pointer border border-chocolate-100 rounded-xl p-2 bg-chocolate-50/20">
-            </div>
-
-            <div id="std-preview-list" class="flex flex-wrap gap-2 text-xs text-gray-500"></div>
-
-            <div>
-                <label class="block text-sm font-semibold text-chocolate-800 mb-2">Rename file (optional):</label>
-                <input type="text" id="std-rename" maxlength="80" placeholder="Default name" class="w-full p-3 border border-chocolate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50 bg-white">
-            </div>
-
-            <button type="button" onclick="processStandardPdf()" class="w-full py-4 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-amber-600/20">
-                <span>Convert to PDF & Download</span>
-            </button>
-        </div>
-    </section>
-</div>
-
-<!-- MAGIC SCAN MODE (Hidden by Default) -->
-<div id="magic-scan-mode" class="max-w-xl mx-auto hidden">
-    <section class="p-6 rounded-3xl shadow-xl border border-chocolate-100 bg-white">
-        <div class="mb-6 text-center">
-            <h2 class="text-2xl font-bold text-chocolate-900">Magic Scan & Enhance</h2>
-            <p class="text-sm text-gray-500 mt-1">Auto-detect document edges, crop and enhance quality</p>
-        </div>
-
-        <div class="space-y-6">
-            <div>
-                <label class="block text-sm font-semibold text-chocolate-800 mb-2">Upload or Capture Document:</label>
-                <input id="magic-file-input" type="file" multiple accept="image/*" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-amber-50 file:text-amber-800 hover:file:bg-amber-100 cursor-pointer border border-chocolate-100 rounded-xl p-2 bg-chocolate-50/20">
-            </div>
-
-            <!-- Immediate Thumbnail Preview Container -->
-            <div id="magic-previews" class="grid grid-cols-2 gap-3 hidden"></div>
-
-            <!-- Scan / Process Button -->
-            <button type="button" id="scan-process-btn" onclick="runMagicScan()" class="w-full py-3.5 rounded-2xl border-2 border-amber-600 text-amber-700 font-bold hover:bg-amber-50 transition hidden">
-                Scan / Process Documents
-            </button>
-
-            <!-- Processing Status -->
-            <div id="scan-status" class="hidden text-center py-2">
-                <div class="inline-flex items-center gap-2 text-sm font-medium text-amber-700">
-                    <svg class="animate-spin h-5 w-5 text-amber-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    <span>Detecting edges and enhancing contrast...</span>
-                </div>
-            </div>
-
-            <!-- Download PDF Button (Initially Hidden) -->
-            <button type="button" id="download-pdf-btn" onclick="downloadMagicPdf()" class="w-full py-4 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold transition shadow-lg shadow-amber-600/20 hidden">
-                Download Processed PDF
-            </button>
-        </div>
-    </section>
-</div>
-
-<!-- SCRIPT LOGIC -->
-<script>
-    const toggle = document.getElementById('magicScanToggle');
-    const standardMode = document.getElementById('standard-mode');
-    const magicMode = document.getElementById('magic-scan-mode');
-
-    const magicInput = document.getElementById('magic-file-input');
-    const magicPreviews = document.getElementById('magic-previews');
-    const scanBtn = document.getElementById('scan-process-btn');
-    const scanStatus = document.getElementById('scan-status');
-    const downloadBtn = document.getElementById('download-pdf-btn');
-
-    // Toggle Modes
-    toggle.addEventListener('change', (e) => {
-        if (e.target.checked) {
-            standardMode.classList.add('hidden');
-            magicMode.classList.remove('hidden');
-        } else {
-            magicMode.classList.add('hidden');
-            standardMode.classList.remove('hidden');
-        }
-    });
-
-    // Magic Mode Thumbnail Preview
-    magicInput.addEventListener('change', (e) => {
-        magicPreviews.innerHTML = '';
-        const files = e.target.files;
-        if (files && files.length > 0) {
-            magicPreviews.classList.remove('hidden');
-            scanBtn.classList.remove('hidden');
-            downloadBtn.classList.add('hidden');
-
-            Array.from(files).forEach((file, index) => {
-                const reader = new FileReader();
-                reader.onload = (event) => {
-                    const div = document.createElement('div');
-                    div.className = 'relative rounded-xl overflow-hidden border border-gray-200 aspect-square bg-gray-100';
-                    div.innerHTML = `
-                        <img src="${event.target.result}" class="w-full h-full object-cover">
-                        <span class="absolute bottom-1 right-1 bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded">${index + 1}</span>
-                    `;
-                    magicPreviews.appendChild(div);
-                };
-                reader.readAsDataURL(file);
-            });
-        } else {
-            magicPreviews.classList.add('hidden');
-            scanBtn.classList.add('hidden');
-        }
-    });
-
-    // Run Scan Animation
-    function runMagicScan() {
-        scanBtn.classList.add('hidden');
-        scanStatus.classList.remove('hidden');
-
-        setTimeout(() => {
-            scanStatus.classList.add('hidden');
-            downloadBtn.classList.remove('hidden');
-        }, 2000);
-    }
-
-    // Handlers
-    function downloadMagicPdf() {
-        alert("Processing and downloading your enhanced PDF!");
-    }
-
-    function processStandardPdf() {
-        alert("Processing standard PDF...");
-    }
-</script>
-                
   <!-- PDF Merge -->
   <section id="tab-pdf-merge" class="tab-content hidden bg-white p-6 sm:p-8 rounded-3xl shadow-xl border border-chocolate-100">
     <div class="mb-6 text-center">
