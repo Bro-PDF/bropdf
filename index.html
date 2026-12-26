@@ -34,7 +34,8 @@
     "price": "0",
     "priceCurrency": "INR"
   }
-}</script>
+}</script> <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+   <script async src="https://docs.opencv.org/4.8.0/opencv.js" onload="onOpenCvReady();"></script>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -128,28 +129,58 @@ button:disabled { opacity:.6; cursor:not-allowed; }
     </div>
   </section>
 
-  <!-- Image to PDF -->
-  <section id="tab-img-to-pdf" class="tab-content hidden bg-white p-6 sm:p-8 rounded-3xl shadow-xl border border-chocolate-100">
+<!-- Image to PDF -->
+<section id="tab-img-to-pdf" class="tab-content hidden p-6 rounded-3xl shadow-xl border border-chocolate-100 bg-white">
     <div class="mb-6 text-center">
-      <h2 class="text-2xl font-bold">Image to PDF Converter</h2>
-      <p class="text-sm text-gray-500 mt-1">Combine multiple images into a single PDF document</p>
+        <h2 class="text-2xl font-bold text-chocolate-900">Image to PDF Converter</h2>
+        <p class="text-sm text-gray-500 mt-1">Combine multiple images into a single PDF document</p>
     </div>
+
+    <!-- Magic Scan Toggle -->
+    <div class="flex items-center justify-between p-4 mb-6 rounded-2xl border border-chocolate-100 bg-chocolate-50/50">
+        <div>
+            <div class="font-semibold text-chocolate-900">Magic Scan (Auto-Crop & Enhance)</div>
+            <div class="text-xs text-gray-500 mt-0.5">OpenCV से डॉक्यूमेंट किनारों को पहचानकर क्रॉप और साफ़ करता है</div>
+        </div>
+        <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="magicScanToggle" checked class="sr-only peer">
+            <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-600"></div>
+        </label>
+    </div>
+
+    <div id="statusText" class="text-xs text-gray-500 mb-3">OpenCV.js लोड हो रहा है...</div>
+
+    <!-- Live Camera Container -->
+    <div id="cameraBox" class="hidden mb-6 p-4 rounded-2xl bg-chocolate-900 text-center">
+        <video id="cameraVideo" autoplay playsinline class="w-full max-h-72 object-cover rounded-xl mx-auto"></video>
+        <div class="flex justify-center gap-3 mt-4">
+            <button type="button" id="captureBtn" class="px-6 py-2.5 rounded-xl text-white font-semibold bg-amber-600 hover:bg-amber-700 transition">Capture</button>
+            <button type="button" id="closeCameraBtn" class="px-5 py-2.5 rounded-xl text-gray-300 font-semibold bg-chocolate-800 hover:bg-chocolate-700 transition">Close</button>
+        </div>
+    </div>
+
     <div class="space-y-6">
-      <div>
-        <label class="block text-sm font-semibold text-chocolate-800 mb-2">Select Images:</label>
-        <input type="file" id="imgToPdfInput" accept="image/*" multiple class="w-full text-sm text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border file:border-chocolate-200 file:text-sm file:font-semibold file:bg-caramel-50 file:text-caramel-600 hover:file:bg-caramel-100 cursor-pointer">
-        <ol id="list-img-to-pdf" class="mt-3 text-xs text-chocolate-800 list-decimal list-inside space-y-0.5"></ol>
-      </div>
-      <div>
-        <label class="block text-sm font-semibold text-chocolate-800 mb-2">Rename file (optional):</label>
-        <input type="text" id="rename-img-to-pdf" maxlength="80" placeholder="Leave empty for the default name" class="w-full border border-chocolate-200 rounded-xl px-4 py-2.5 text-sm">
-      </div>
-      <p id="status-img-to-pdf" class="text-sm text-center font-medium text-chocolate-800 min-h-[1.25rem]"></p>
-      <button onclick="processImgToPdf()" id="btn-img-to-pdf-process" class="w-full py-4 bg-gradient-to-r from-caramel-600 to-caramel-500 hover:from-caramel-500 hover:to-caramel-600 text-white font-bold rounded-2xl shadow-lg transition-all transform active:scale-95 flex items-center justify-center gap-2 cursor-pointer border-b-4 border-caramel-700">
-        <span>Convert to PDF &amp; Download</span>
-      </button>
+        <div>
+            <label class="block text-sm font-semibold text-chocolate-800 mb-2">Select Images:</label>
+            <div class="flex flex-wrap items-center gap-2">
+                <input id="imgToPdfInput" type="file" accept="image/*" multiple class="block w-full text-sm text-gray-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-amber-50 file:text-amber-800 hover:file:bg-amber-100 cursor-pointer border border-chocolate-100 rounded-xl p-2 bg-chocolate-50/20">
+                <button type="button" id="openCameraBtn" class="px-4 py-3 rounded-xl border border-chocolate-200 text-chocolate-800 font-semibold hover:bg-chocolate-50 transition text-sm">Live Camera</button>
+            </div>
+            <ol id="list-img-to-pdf" class="mt-3 text-xs text-gray-500 list-decimal list-inside space-y-1"></ol>
+        </div>
+
+        <div>
+            <label class="block text-sm font-semibold text-chocolate-800 mb-2">Rename file (optional):</label>
+            <input type="text" id="rename-img-to-pdf" maxlength="80" placeholder="Leave empty for the default name" class="w-full p-3 border border-chocolate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500/50 bg-white">
+        </div>
+
+        <p id="status-img-to-pdf" class="text-sm text-center font-medium text-chocolate-700"></p>
+
+        <button type="button" id="btn-img-to-pdf" onclick="processImgToPdf()" class="w-full py-4 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-amber-600/20">
+            <span>Convert to PDF & Download</span>
+        </button>
     </div>
-  </section>
+</section>
 
   <!-- PDF Merge -->
   <section id="tab-pdf-merge" class="tab-content hidden bg-white p-6 sm:p-8 rounded-3xl shadow-xl border border-chocolate-100">
